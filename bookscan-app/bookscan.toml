@@ -1,0 +1,15 @@
+# Which adapter fills each role. Names are listed in bookscan/registry.py.
+# Use "fake" for either one to run without any model.
+detector = "stairscutter"
+reader = "rapidocr"
+
+# Optional settings for each adapter, passed to its constructor.
+[stairscutter]
+# Download from https://huggingface.co/amih/stairscutter (AGPL-3.0).
+weights = "models/stairscutter.pt"
+# The photo is searched once per size. More sizes find more books but take longer.
+sizes = [640, 960, 1280]
+confidence = 0.25
+
+[rapidocr]
+max_side = 960

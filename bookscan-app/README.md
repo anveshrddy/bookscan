@@ -1,65 +1,65 @@
-# BookScan App
+# BookScan
 
-A web application that identifies books from bookshelf photos using computer vision and OCR.
+A web app for library visitors. Enter the book you want, photograph a shelf, and
+BookScan highlights where the book is.
 
-## Features
+It runs on your own computer: no API key, and photos are kept in memory only.
 
-- Upload photos of bookshelves
-- Automatically detect individual books
-- Extract text from book spines
-- View results with visual feedback
-- Modern, responsive user interface
+## Set up
 
-## Requirements
+Needs Python 3.11 or newer. On Windows:
 
-- Python 3.6+
-- Tesseract OCR engine
-- OpenCV
-- Flask
-- Other dependencies listed in requirements.txt
+```
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements-local.txt
+```
 
-## Installation
+Then download `stairscutter.pt` from https://huggingface.co/amih/stairscutter into
+a `models` folder here.
 
-1. Clone this repository
-2. Install Tesseract OCR:
-   - Windows: Download and install from https://github.com/UB-Mannheim/tesseract/wiki
-   - Make sure Tesseract is in your PATH or update the path in `src/book_detector.py`
+## Run
 
-3. Install Python dependencies:
-   ```
-   pip install -r requirements.txt
-   ```
+```
+.venv\Scripts\python -m web
+```
 
-## Usage
+Open http://localhost:5000. To use a phone on the same Wi-Fi, add `--host 0.0.0.0`
+and open `http://<this computer's IP address>:5000` on it. Anyone on that network
+can then open the app too.
 
-1. Start the application:
-   ```
-   python app.py
-   ```
+To list every book in a photo from the terminal:
 
-2. Open your web browser and navigate to:
-   ```
-   http://localhost:5000
-   ```
+```
+.venv\Scripts\python -m bookscan photo.jpg --save result.jpg
+```
 
-3. Upload a photo of your bookshelf
-4. View the detected books and extracted text
+## How it works
 
-## Tips for Best Results
+```
+photo -> find spines -> crop and straighten -> read text -> match the wanted book
+```
 
-- Take photos in good lighting conditions
-- Ensure book spines are clearly visible
-- Avoid glare on book covers
-- Position camera parallel to the bookshelf
-- Make sure text on book spines is readable
+| Path | Job |
+|---|---|
+| `bookscan/pipeline.py` | Runs the stages in order |
+| `bookscan/adapters/` | One file per model, chosen in `bookscan.toml` |
+| `bookscan/imaging/` | Loads photos and crops spines |
+| `bookscan/matching.py` | Finds the wanted book, allowing for misread text |
+| `bookscan/rendering.py` | Draws results on a photo, for the terminal |
+| `web/` | The web app |
 
-## Project Structure
+`app.py`, `src/`, `templates/` and `requirements.txt` belong to the earlier version.
 
-- `app.py`: Main Flask application
-- `src/book_detector.py`: Book detection and text extraction logic
-- `templates/`: HTML templates for the web interface
-- `static/`: Static files (CSS, JS, uploaded images, results)
+## Test
 
-## License
+```
+.venv\Scripts\python -m pytest --ignore=tests/test_book_detector.py
+```
 
-MIT License
+The ignored file tests the earlier version.
+
+## Licences
+
+StairsCutter and Ultralytics YOLO are AGPL-3.0, which has conditions for sharing or
+hosting this app. RapidOCR is Apache-2.0. The Atkinson Hyperlegible Next font is
+under the SIL Open Font License.

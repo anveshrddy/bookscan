@@ -1,0 +1,10 @@
+# Runs BookScan with local models: StairsCutter finds spines, RapidOCR reads them.
+ultralytics>=8.4.254,<9
+rapidocr>=3.10.1,<4
+onnxruntime>=1.32
+# ultralytics and rapidocr ask for different OpenCV packages that share the same
+# files, so keep both on one version.
+opencv-python==4.12.0.88
+opencv-python-headless==4.12.0.88
+flask>=3.1,<4
+pytest>=8.4

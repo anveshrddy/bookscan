@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BookScan: find a book on the shelf</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script type="module" src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+<body data-view="find">
+<header>
+  <a class="logo" href="#find" data-go="find">BookScan</a>
+  <div class="wanted" id="wanted-bar" hidden>
+    <span class="chip" id="wanted-label"></span>
+    <button type="button" class="link" data-go="find">Change</button>
+  </div>
+</header>
+
+<main>
+  <div class="picture">
+    <!-- Shown until there is a photo. -->
+    <svg id="illustration" viewBox="0 0 400 400" role="img" aria-label="A row of books with one highlighted">
+      <rect width="400" height="400" fill="#2b2b33"/>
+      <g fill="#6d6d79">
+        <rect x="42" y="96" width="46" height="232"/><rect x="92" y="124" width="34" height="204"/>
+        <rect x="130" y="82" width="56" height="246"/><rect x="190" y="136" width="30" height="192"/>
+        <rect x="288" y="112" width="40" height="216"/><rect x="332" y="90" width="30" height="238"/>
+      </g>
+      <g fill="#2b2b33" opacity=".55">
+        <rect x="60" y="120" width="8" height="120"/><rect x="105" y="146" width="7" height="110"/>
+        <rect x="152" y="108" width="11" height="140"/><rect x="201" y="158" width="7" height="90"/>
+        <rect x="304" y="136" width="8" height="120"/><rect x="343" y="116" width="7" height="130"/>
+      </g>
+      <path d="M240 104l40 6-22 218h-34z" fill="#ffe100"/>
+      <path d="M256 134l8 1.2-13 128-8-.8z" fill="#17171c"/>
+      <rect x="24" y="328" width="352" height="14" fill="#9a9aa5"/>
+      <path id="corners" d="M20 70V20H70M330 20H380V70M380 330V380H330M70 380H20V330" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div id="photo" hidden>
+      <img id="photo-image" alt="Your photo of the shelf">
+      <svg id="overlay" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div id="numbers" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <form data-for="find" id="find-form">
+      <h1 tabindex="-1">Which book are you looking for?</h1>
+      <label for="wanted">Title or author</label>
+      <input id="wanted" type="search" maxlength="200" required autocomplete="off" enterkeyhint="next">
+      <div class="actions"><button class="main">Scan a shelf</button></div>
+      <div id="recent" hidden>
+        <h2>Recent searches</h2>
+        <ul class="rows" id="recent-list"></ul>
+      </div>
+    </form>
+
+    <section data-for="scan">
+      <h1 tabindex="-1">Fit the shelf in the photo</h1>
+      <p>Stand straight in front of it, with the full height of the spines showing.</p>
+      <div class="actions">
+        <button type="button" class="main" id="take-photo">Take photo</button>
+        <button type="button" id="upload-photo">Upload photo</button>
+      </div>
+    </section>
+
+    <section data-for="scanning">
+      <h1 tabindex="-1" id="scanning-title"></h1>
+      <p id="scanning-text" role="status"></p>
+      <div class="progress" role="progressbar" aria-label="Scanning"><div></div></div>
+      <div class="actions"><button type="button" data-go="scan">Cancel</button></div>
+    </section>
+
+    <section data-for="found">
+      <h1 tabindex="-1">Found it</h1>
+      <p id="found-place"></p>
+      <img class="spine" id="found-spine" alt="Close-up of the spine">
+      <p class="quiet" id="found-text"></p>
+      <div class="actions">
+        <button type="button" class="main" data-go="find">Find another book</button>
+        <button type="button" data-go="not-these">Not my book</button>
+        <button type="button" data-go="shelf" class="see-all"></button>
+      </div>
+    </section>
+
+    <section data-for="matches">
+      <h1 tabindex="-1" id="matches-title"></h1>
+      <p>Compare with your book.</p>
+      <ol class="rows" id="matches-list"></ol>
+      <div class="actions"><button type="button" data-go="not-these">None of these</button></div>
+    </section>
+
+    <section data-for="not-seen">
+      <h1 tabindex="-1">Not seen on this shelf</h1>
+      <p>Nothing we read comes close. Thin, dark or hidden books can be missed, so take a quick look yourself.</p>
+      <div class="actions">
+        <button type="button" class="main" data-go="scan">Scan the next shelf</button>
+        <button type="button" data-go="shelf" class="see-all"></button>
+      </div>
+    </section>
+
+    <section data-for="not-these">
+      <h1 tabindex="-1">OK, not that</h1>
+      <p>Your book may be on the next shelf. You can also check the books here, in case we misread a spine.</p>
+      <div class="actions">
+        <button type="button" class="main" data-go="scan">Scan the next shelf</button>
+        <button type="button" data-go="shelf" class="see-all"></button>
+        <button type="button" data-go="result">Back</button>
+      </div>
+    </section>
+
+    <section data-for="shelf">
+      <h1 tabindex="-1" id="shelf-title"></h1>
+      <p>Choose a row to see that book in the photo.</p>
+      <div class="actions">
+        <button type="button" class="main" id="this-is-it">This is my book</button>
+        <button type="button" data-go="scan">Scan the next shelf</button>
+      </div>
+      <ol class="rows" id="shelf-list"></ol>
+    </section>
+
+    <section data-for="no-books">
+      <h1 tabindex="-1">No books found in this photo</h1>
+      <p>It may be too blurry or too dark.</p>
+      <ul class="tips">
+        <li>Hold the phone still and tap to focus.</li>
+        <li>Move closer, so one shelf fills the frame.</li>
+        <li>Avoid glare on shiny covers.</li>
+      </ul>
+      <div class="actions"><button type="button" class="main" data-go="scan">Try another photo</button></div>
+    </section>
+
+    <section data-for="failed">
+      <h1 tabindex="-1">The scan didn't finish</h1>
+      <p id="failed-text"></p>
+      <div class="actions">
+        <button type="button" class="main" id="retry">Try again</button>
+        <button type="button" data-go="scan">Use another photo</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<input type="file" id="camera" aria-label="Take photo" accept="image/jpeg,image/png,image/webp" capture="environment" hidden>
+<input type="file" id="file" aria-label="Upload photo" accept="image/jpeg,image/png,image/webp" hidden>
+</body>
+</html>
