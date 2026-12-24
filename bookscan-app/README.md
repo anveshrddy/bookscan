@@ -48,15 +48,11 @@ photo -> find spines -> crop and straighten -> read text -> match the wanted boo
 | `bookscan/rendering.py` | Draws results on a photo, for the terminal |
 | `web/` | The web app |
 
-`app.py`, `src/`, `templates/` and `requirements.txt` belong to the earlier version.
-
 ## Test
 
 ```
-.venv\Scripts\python -m pytest --ignore=tests/test_book_detector.py
+.venv\Scripts\python -m pytest
 ```
-
-The ignored file tests the earlier version.
 
 ## Licences
 
